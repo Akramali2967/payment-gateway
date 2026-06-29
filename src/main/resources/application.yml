@@ -1,0 +1,52 @@
+# Default profile: production-like, expects MySQL + Redis reachable via env vars.
+# Activate the "local" profile (H2, no Redis required for compile/run) or "test" (used by @SpringBootTest).
+spring:
+  application:
+    name: payment-gateway
+
+  datasource:
+    # All DB connection details come from the environment so secrets never live in source control.
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:payment_gateway}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  jpa:
+    hibernate:
+      # none: schema is owned by db/migration/schema.sql, never auto-generated against a
+      # live database — Hibernate is only allowed to read the schema, not write it.
+      ddl-auto: none
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/migration/schema.sql
+
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+
+server:
+  port: ${SERVER_PORT:8080}
+
+jwt:
+  # HMAC signing secret for access tokens. Must be a long random string in production.
+  secret: ${JWT_SECRET:change-this-to-a-long-random-secret-in-production-environment}
+  access-token-expiry-ms: ${JWT_ACCESS_EXPIRY_MS:900000}   # 15 minutes
+  refresh-token-expiry-ms: ${JWT_REFRESH_EXPIRY_MS:604800000} # 7 days
+
+rate-limit:
+  plan-limits:
+    basic: ${RATE_LIMIT_BASIC:60}   # requests per minute for BASIC plan merchants
+    pro: ${RATE_LIMIT_PRO:300}      # requests per minute for PRO plan merchants
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

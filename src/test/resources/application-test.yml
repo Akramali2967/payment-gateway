@@ -1,0 +1,25 @@
+# Used automatically by @SpringBootTest(activeProfiles="test") in integration tests.
+spring:
+  datasource:
+    url: jdbc:h2:mem:test_${random.uuid};MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+  jpa:
+    ddl-auto: none
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/migration/schema.sql
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+jwt:
+  secret: test-secret-key-for-integration-tests-only-not-for-production-use
+  access-token-expiry-ms: 900000
+  refresh-token-expiry-ms: 604800000
+
+rate-limit:
+  plan-limits:
+    basic: 60
+    pro: 300

@@ -1,0 +1,16 @@
+# Activate with SPRING_PROFILES_ACTIVE=local to run without Docker/MySQL — uses H2 in-memory.
+spring:
+  datasource:
+    url: jdbc:h2:mem:payment_gateway;MODE=MySQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password: ""
+    driver-class-name: org.h2.Driver
+  jpa:
+    ddl-auto: none
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:db/migration/schema.sql
+  h2:
+    console:
+      enabled: true
